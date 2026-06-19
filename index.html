@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NEXUS-7 | Human Augmentation Systems</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --void:    #0A0A0F;
+      --navy:    #1A1A2E;
+      --cyan:    #00F5FF;
+      --red:     #FF2D6B;
+      --ice:     #C8F5FF;
+      --dim:     #3A4A5A;
+      --glass:   rgba(0,245,255,0.06);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--void);
+      color: var(--ice);
+      font-family: 'Share Tech Mono', monospace;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    #cursor {
+      position: fixed; z-index: 9999; pointer-events: none;
+      width: 20px; height: 20px;
+      border: 1.5px solid var(--cyan);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform .12s ease, width .2s, height .2s, border-color .2s;
+      mix-blend-mode: difference;
+    }
+    #cursor.expand { width: 42px; height: 42px; border-color: var(--red); }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      padding: 18px 48px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(10,10,15,.82);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,245,255,.15);
+    }
+    .logo {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.6rem; font-weight: 700; letter-spacing: .18em;
+      color: var(--cyan);
+      text-shadow: 0 0 18px var(--cyan);
+    }
+    .logo span { color: var(--red); }
+    nav ul { list-style: none; display: flex; gap: 32px; }
+    nav a {
+      font-size: .78rem; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--dim); text-decoration: none;
+      transition: color .25s;
+      position: relative;
+    }
+    nav a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--cyan);
+      transition: width .25s;
+    }
+    nav a:hover { color: var(--cyan); }
+    nav a:hover::after { width: 100%; }
+    .nav-cta {
+      background: transparent;
+      border: 1px solid var(--red);
+      color: var(--red) !important;
+      padding: 8px 20px;
+    }
+    .nav-cta:hover { background: var(--red); color: var(--void) !important; }
+    .nav-cta::after { display: none !important; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 100px 48px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* scanline overlay */
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0,245,255,.025) 0px,
+        rgba(0,245,255,.025) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      animation: scanMove 8s linear infinite;
+    }
+    @keyframes scanMove {
+      0%   { background-position: 0 0; }
+      100% { background-position: 0 200px; }
+    }
+
+    /* grid bg */
+    #hero::after {
+      content: '';
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,245,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,255,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-text { position: relative; z-index: 2; }
+
+    .hero-eyebrow {
+      font-size: .72rem; letter-spacing: .26em; text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hero-eyebrow::before {
+      content: ''; display: inline-block;
+      width: 36px; height: 1px; background: var(--red);
+    }
+
+    h1 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(3rem, 6vw, 6rem);
+      font-weight: 700; line-height: 1.0;
+      letter-spacing: .02em;
+      margin-bottom: 28px;
+    }
+    h1 .glitch {
+      color: var(--cyan);
+      text-shadow: 0 0 30px rgba(0,245,255,.5);
+      position: relative;
+      display: inline-block;
+    }
+    h1 .glitch::before,
+    h1 .glitch::after {
+      content: attr(data-text);
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+    }
+    h1 .glitch::before {
+      color: var(--red); clip: rect(0, 900px, 0, 0);
+      animation: glitch1 3.5s infinite linear;
+      left: 2px;
+    }
+    h1 .glitch::after {
+      color: var(--cyan); clip: rect(0, 900px, 0, 0);
+      animation: glitch2 3.5s infinite linear;
+      left: -2px;
+    }
+    @keyframes glitch1 {
+      0%, 90%, 100% { clip: rect(999px,9999px,999px,0); }
+      92%  { clip: rect(14px,9999px,26px,0); transform: translateX(-2px); }
+      94%  { clip: rect(54px,9999px,62px,0); transform: translateX( 2px); }
+      96%  { clip: rect(2px, 9999px,12px,0); transform: translateX(-2px); }
+    }
+    @keyframes glitch2 {
+      0%, 91%, 100% { clip: rect(999px,9999px,999px,0); }
+      93%  { clip: rect(38px,9999px,48px,0); transform: translateX( 2px); }
+      95%  { clip: rect(70px,9999px,82px,0); transform: translateX(-2px); }
+    }
+
+    .hero-desc {
+      font-size: .92rem; line-height: 1.9;
+      color: rgba(200,245,255,.6);
+      max-width: 480px;
+      margin-bottom: 40px;
+    }
+
+    .btn-group { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 14px 36px;
+      text-decoration: none;
+      transition: all .25s;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary {
+      background: var(--cyan); color: var(--void);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+    .btn-primary:hover {
+      background: #fff;
+      box-shadow: 0 0 30px var(--cyan);
+    }
+    .btn-outline {
+      border: 1px solid var(--dim); color: var(--ice);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+    .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* ── CYBORG SVG FACE ── */
+    .hero-visual {
+      position: relative; z-index: 2;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .face-container {
+      position: relative; width: 420px; height: 420px;
+    }
+    .face-container svg { width: 100%; height: 100%; }
+
+    .orbit-ring {
+      position: absolute; border-radius: 50%;
+      border: 1px solid rgba(0,245,255,.18);
+      top: 50%; left: 50%; transform: translate(-50%,-50%);
+      animation: spin 18s linear infinite;
+    }
+    .orbit-ring:nth-child(1) { width: 460px; height: 460px; animation-duration: 18s; }
+    .orbit-ring:nth-child(2) { width: 510px; height: 510px; animation-duration: 28s; animation-direction: reverse; border-color: rgba(255,45,107,.12); }
+    .orbit-ring:nth-child(3) { width: 560px; height: 560px; animation-duration: 40s; }
+
+    .orbit-dot {
+      position: absolute; width: 6px; height: 6px;
+      background: var(--cyan); border-radius: 50%;
+      top: -3px; left: 50%; transform: translateX(-50%);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    .orbit-ring:nth-child(2) .orbit-dot { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+    /* HUD readouts */
+    .hud {
+      position: absolute;
+      font-size: .65rem; letter-spacing: .12em; color: var(--cyan);
+      line-height: 1.7;
+    }
+    .hud-tl { top: 20px; left: 0; }
+    .hud-br { bottom: 20px; right: 0; text-align: right; color: var(--red); }
+    .hud-tag {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+    }
+    .hud-tag::before { content: '▸'; }
+
+    /* ── STATS BAR ── */
+    #stats {
+      padding: 40px 48px;
+      border-top: 1px solid rgba(0,245,255,.08);
+      border-bottom: 1px solid rgba(0,245,255,.08);
+      display: flex; justify-content: space-around; flex-wrap: wrap; gap: 24px;
+      background: linear-gradient(90deg, transparent, rgba(0,245,255,.03), transparent);
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2.8rem; font-weight: 700;
+      color: var(--cyan);
+      text-shadow: 0 0 20px rgba(0,245,255,.4);
+      display: block;
+    }
+    .stat-label {
+      font-size: .68rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(200,245,255,.4);
+    }
+
+    /* ── FEATURES ── */
+    #features {
+      padding: 100px 48px;
+    }
+    .section-header {
+      text-align: center; margin-bottom: 70px;
+    }
+    .section-eyebrow {
+      font-size: .72rem; letter-spacing: .26em; text-transform: uppercase;
+      color: var(--red); margin-bottom: 16px;
+    }
+    h2 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      font-weight: 700; line-height: 1.1;
+      color: var(--ice);
+    }
+    h2 em { color: var(--cyan); font-style: normal; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2px;
+    }
+    .feature-card {
+      background: var(--glass);
+      border: 1px solid rgba(0,245,255,.08);
+      padding: 40px 32px;
+      position: relative;
+      transition: border-color .3s, background .3s;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 3px; height: 0;
+      background: var(--cyan);
+      transition: height .4s ease;
+    }
+    .feature-card:hover { border-color: rgba(0,245,255,.3); background: rgba(0,245,255,.04); }
+    .feature-card:hover::before { height: 100%; }
+
+    .feature-icon {
+      width: 52px; height: 52px; margin-bottom: 24px;
+      color: var(--cyan);
+    }
+    .feature-card:nth-child(even) .feature-icon { color: var(--red); }
+    .feature-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.3rem; font-weight: 600; letter-spacing: .06em;
+      margin-bottom: 14px; color: var(--ice);
+    }
+    .feature-desc {
+      font-size: .8rem; line-height: 1.9;
+      color: rgba(200,245,255,.5);
+    }
+    .feature-tag {
+      display: inline-block; margin-top: 20px;
+      font-size: .64rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--cyan); border: 1px solid rgba(0,245,255,.3);
+      padding: 4px 12px;
+    }
+    .feature-card:nth-child(even) .feature-tag { color: var(--red); border-color: rgba(255,45,107,.3); }
+
+    /* ── AUGMENT SHOWCASE ── */
+    #augment {
+      padding: 100px 48px;
+      background: linear-gradient(180deg, transparent, rgba(0,245,255,.02), transparent);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .augment-visual {
+      position: relative;
+    }
+    .spec-panel {
+      background: rgba(0,245,255,.04);
+      border: 1px solid rgba(0,245,255,.15);
+      padding: 32px;
+      font-size: .78rem; line-height: 2;
+    }
+    .spec-row {
+      display: flex; justify-content: space-between;
+      border-bottom: 1px solid rgba(0,245,255,.07);
+      padding: 10px 0;
+    }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-key { color: rgba(200,245,255,.4); }
+    .spec-val { color: var(--cyan); }
+    .spec-val.red { color: var(--red); }
+
+    .progress-bar {
+      width: 100%; height: 3px;
+      background: rgba(0,245,255,.1);
+      margin-top: 6px; margin-bottom: 20px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--red));
+      box-shadow: 0 0 8px var(--cyan);
+      animation: fillBar 2s ease forwards;
+    }
+    @keyframes fillBar { from { width: 0; } }
+
+    .augment-text h2 { margin-bottom: 24px; }
+    .augment-text p {
+      font-size: .86rem; line-height: 1.95;
+      color: rgba(200,245,255,.55);
+      margin-bottom: 16px;
+    }
+
+    /* ── PROCESS ── */
+    #process {
+      padding: 100px 48px;
+      border-top: 1px solid rgba(0,245,255,.06);
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0;
+      margin-top: 60px;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute; top: 28px; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: .2;
+    }
+    .step { padding: 0 28px 40px; }
+    .step-num {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 3rem; font-weight: 700;
+      color: rgba(0,245,255,.12);
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+    .step:hover .step-num { color: rgba(0,245,255,.35); }
+    .step-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.1rem; font-weight: 600; letter-spacing: .08em;
+      color: var(--ice); margin-bottom: 12px;
+    }
+    .step-desc {
+      font-size: .76rem; line-height: 1.8;
+      color: rgba(200,245,255,.45);
+    }
+
+    /* ── TESTIMONIAL ── */
+    #testimonial {
+      padding: 100px 48px;
+      text-align: center;
+      background: linear-gradient(180deg, transparent, rgba(255,45,107,.03), transparent);
+    }
+    .quote {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      font-weight: 500; line-height: 1.5;
+      max-width: 800px; margin: 0 auto 36px;
+      color: var(--ice);
+    }
+    .quote-mark { color: var(--red); font-size: 1.4em; }
+    .quote-author {
+      font-size: .72rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(200,245,255,.4);
+    }
+    .quote-author span { color: var(--cyan); }
+
+    /* ── CTA ── */
+    #cta {
+      padding: 120px 48px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    #cta::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(0,245,255,.06), transparent);
+      pointer-events: none;
+    }
+    #cta h2 { margin-bottom: 20px; }
+    #cta p {
+      font-size: .86rem; color: rgba(200,245,255,.45);
+      margin-bottom: 48px;
+    }
+    .cta-grid {
+      display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 40px 48px;
+      border-top: 1px solid rgba(0,245,255,.1);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-logo {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.2rem; font-weight: 700; letter-spacing: .18em;
+      color: rgba(200,245,255,.3);
+    }
+    .footer-note {
+      font-size: .68rem; letter-spacing: .1em;
+      color: rgba(200,245,255,.2);
+    }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a {
+      font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+      color: rgba(200,245,255,.25); text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--cyan); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      nav ul { display: none; }
+      #hero { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+      .hero-visual { display: none; }
+      #stats { padding: 40px 24px; }
+      #features { padding: 80px 24px; }
+      #augment { grid-template-columns: 1fr; padding: 80px 24px; gap: 48px; }
+      #process { padding: 80px 24px; }
+      #testimonial { padding: 80px 24px; }
+      #cta { padding: 80px 24px; }
+      footer { padding: 32px 24px; flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ── REDUCED MOTION ── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">NEX<span>U</span>S-7</div>
+  <ul>
+    <li><a href="#features">Systems</a></li>
+    <li><a href="#augment">Specs</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#cta" class="nav-cta">Initialize</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-text">
+    <div class="hero-eyebrow">Generation 7 Neural Interface</div>
+    <h1>
+      BEYOND<br>
+      <span class="glitch" data-text="HUMAN">HUMAN</span><br>
+      LIMITS
+    </h1>
+    <p class="hero-desc">
+      Nexus-7 fuses biological cognition with synthetic intelligence — delivering augmented perception, reflex enhancement, and neural compute at 240Hz processing cycles.
+    </p>
+    <div class="btn-group">
+      <a href="#features" class="btn btn-primary">Begin Augmentation</a>
+      <a href="#augment" class="btn btn-outline">View Specs</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="face-container">
+      <div class="orbit-ring"><div class="orbit-dot"></div></div>
+      <div class="orbit-ring"><div class="orbit-dot"></div></div>
+      <div class="orbit-ring"></div>
+
+      <!-- Cyborg Face SVG -->
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" id="cyborg-face">
+        <defs>
+          <radialGradient id="faceGrad" cx="50%" cy="45%">
+            <stop offset="0%" stop-color="#1A2A3A"/>
+            <stop offset="100%" stop-color="#0A0A0F"/>
+          </radialGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <clipPath id="leftHalf"><rect x="0" y="0" width="200" height="400"/></clipPath>
+          <clipPath id="rightHalf"><rect x="200" y="0" width="200" height="400"/></clipPath>
+        </defs>
+
+        <!-- Head silhouette -->
+        <ellipse cx="200" cy="195" rx="130" ry="155" fill="url(#faceGrad)" stroke="#00F5FF" stroke-width=".5" opacity=".6"/>
+
+        <!-- LEFT SIDE: organic/human -->
+        <g clip-path="url(#leftHalf)">
+          <!-- skin texture -->
+          <ellipse cx="200" cy="195" rx="130" ry="155" fill="#1E2535" opacity=".9"/>
+          <!-- eye socket -->
+          <ellipse cx="155" cy="175" rx="28" ry="20" fill="#0F1820"/>
+          <!-- human eye -->
+          <ellipse cx="155" cy="175" rx="20" ry="15" fill="#0A2233"/>
+          <ellipse cx="155" cy="175" rx="9" ry="9" fill="#1a6680"/>
+          <ellipse cx="155" cy="175" rx="5" ry="5" fill="#0A0F15"/>
+          <ellipse cx="151" cy="171" rx="2" ry="2" fill="white" opacity=".7"/>
+          <!-- eyebrow -->
+          <path d="M128 153 Q155 144 180 149" stroke="#C8F5FF" stroke-width="2" fill="none" opacity=".5"/>
+          <!-- nose left -->
+          <path d="M190 220 Q185 240 175 248" stroke="#C8F5FF" stroke-width="1" fill="none" opacity=".2"/>
+          <!-- lip left -->
+          <path d="M175 285 Q190 278 200 281" stroke="#C8F5FF" stroke-width="1.5" fill="none" opacity=".3"/>
+        </g>
+
+        <!-- RIGHT SIDE: machine/circuit -->
+        <g clip-path="url(#rightHalf)" filter="url(#glow)">
+          <ellipse cx="200" cy="195" rx="130" ry="155" fill="#0D1520" opacity=".95"/>
+
+          <!-- Circuit lines -->
+          <line x1="200" y1="100" x2="230" y2="100" stroke="#00F5FF" stroke-width=".7" opacity=".5"/>
+          <line x1="230" y1="100" x2="230" y2="130" stroke="#00F5FF" stroke-width=".7" opacity=".5"/>
+          <line x1="230" y1="130" x2="280" y2="130" stroke="#00F5FF" stroke-width=".7" opacity=".5"/>
+          <line x1="200" y1="140" x2="260" y2="140" stroke="#00F5FF" stroke-width=".7" opacity=".3"/>
+          <line x1="260" y1="140" x2="260" y2="200" stroke="#00F5FF" stroke-width=".7" opacity=".3"/>
+          <line x1="200" y1="260" x2="310" y2="260" stroke="#FF2D6B" stroke-width=".7" opacity=".4"/>
+          <line x1="310" y1="230" x2="310" y2="290" stroke="#FF2D6B" stroke-width=".7" opacity=".4"/>
+          <line x1="200" y1="300" x2="260" y2="300" stroke="#00F5FF" stroke-width=".7" opacity=".3"/>
+
+          <!-- Circuit nodes -->
+          <circle cx="230" cy="100" r="2.5" fill="#00F5FF"/>
+          <circle cx="260" cy="140" r="2.5" fill="#00F5FF"/>
+          <circle cx="310" cy="260" r="2.5" fill="#FF2D6B"/>
+          <circle cx="260" cy="300" r="2" fill="#00F5FF"/>
+
+          <!-- Cyber eye -->
+          <ellipse cx="245" cy="175" rx="28" ry="20" fill="#001820"/>
+          <ellipse cx="245" cy="175" rx="22" ry="16" fill="#002530" stroke="#00F5FF" stroke-width="1"/>
+          <!-- rotating inner ring -->
+          <ellipse cx="245" cy="175" rx="14" ry="14" fill="none" stroke="#00F5FF" stroke-width=".8" stroke-dasharray="4 2" opacity=".7">
+            <animateTransform attributeName="transform" type="rotate" from="0 245 175" to="360 245 175" dur="4s" repeatCount="indefinite"/>
+          </ellipse>
+          <ellipse cx="245" cy="175" rx="7" ry="7" fill="#00F5FF" opacity=".8"/>
+          <ellipse cx="245" cy="175" rx="3" ry="3" fill="#fff"/>
+          <!-- scanning line -->
+          <line x1="223" y1="175" x2="267" y2="175" stroke="#00F5FF" stroke-width=".6" opacity=".4">
+            <animate attributeName="y1" values="155;195;155" dur="2s" repeatCount="indefinite"/>
+            <animate attributeName="y2" values="155;195;155" dur="2s" repeatCount="indefinite"/>
+          </line>
+
+          <!-- Plating lines -->
+          <line x1="200" y1="155" x2="330" y2="155" stroke="#00F5FF" stroke-width=".5" opacity=".2"/>
+          <line x1="200" y1="200" x2="320" y2="200" stroke="#00F5FF" stroke-width=".4" opacity=".15"/>
+
+          <!-- Neck cables -->
+          <rect x="205" y="340" width="5" height="20" fill="#00F5FF" opacity=".4" rx="2"/>
+          <rect x="215" y="345" width="3" height="20" fill="#FF2D6B" opacity=".4" rx="1.5"/>
+          <rect x="222" y="340" width="5" height="20" fill="#00F5FF" opacity=".3" rx="2"/>
+
+          <!-- Status LED -->
+          <circle cx="295" cy="210" r="3" fill="#FF2D6B">
+            <animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+
+        <!-- Dividing line -->
+        <line x1="200" y1="45" x2="200" y2="355" stroke="#00F5FF" stroke-width="1" opacity=".5" stroke-dasharray="6 4"/>
+
+        <!-- Forehead HUD display -->
+        <rect x="155" y="60" width="90" height="22" rx="2" fill="rgba(0,245,255,.07)" stroke="#00F5FF" stroke-width=".5"/>
+        <text x="200" y="75" fill="#00F5FF" font-family="Share Tech Mono" font-size="7" text-anchor="middle" opacity=".8">SYS_STATUS: ONLINE</text>
+
+        <!-- Chin display -->
+        <rect x="165" y="320" width="70" height="16" rx="2" fill="rgba(255,45,107,.07)" stroke="#FF2D6B" stroke-width=".5"/>
+        <text x="200" y="331" fill="#FF2D6B" font-family="Share Tech Mono" font-size="6" text-anchor="middle" opacity=".7">BIO-SYNC: 98.7%</text>
+      </svg>
+
+      <!-- HUD overlays -->
+      <div class="hud hud-tl">
+        <div class="hud-tag">NEURAL_LINK</div>
+        <div class="hud-tag">SYNC: 99.2%</div>
+        <div class="hud-tag">LATENCY: 0.3ms</div>
+      </div>
+      <div class="hud hud-br">
+        <div>UNIT_ID: NX7-0047</div>
+        <div>THREAT_LVL: NONE</div>
+        <div>PWR: ████████░ 91%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stat-item"><span class="stat-num" data-target="240">0</span><span class="stat-label">Hz Processing</span></div>
+  <div class="stat-item"><span class="stat-num" data-target="99">0</span><span class="stat-label">% Uptime</span></div>
+  <div class="stat-item"><span class="stat-num" data-target="12">0</span><span class="stat-label">× Reflex Speed</span></div>
+  <div class="stat-item"><span class="stat-num" data-target="47">0</span><span class="stat-label">K Augmentees</span></div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-header">
+    <div class="section-eyebrow">Core Systems</div>
+    <h2>Engineered for <em>Supremacy</em></h2>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <svg class="feature-icon" viewBox="0 0 52 52" fill="none">
+        <circle cx="26" cy="26" r="14" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="26" cy="26" r="6" fill="currentColor" opacity=".3"/>
+        <line x1="26" y1="4" x2="26" y2="12" stroke="currentColor" stroke-width="1.2"/>
+        <line x1="26" y1="40" x2="26" y2="48" stroke="currentColor" stroke-width="1.2"/>
+        <line x1="4" y1="26" x2="12" y2="26" stroke="currentColor" stroke-width="1.2"/>
+        <line x1="40" y1="26" x2="48" y2="26" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+      <div class="feature-title">Neural Mesh Interface</div>
+      <p class="feature-desc">1024-channel cortical implant streams sensory data at 240Hz, enabling thought-speed command of augmented limbs and external devices.</p>
+      <span class="feature-tag">Gen-4 Cortex</span>
+    </div>
+
+    <div class="feature-card">
+      <svg class="feature-icon" viewBox="0 0 52 52" fill="none">
+        <rect x="8" y="16" width="36" height="24" rx="2" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M16 28 L22 22 L28 28 L34 20" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="34" cy="20" r="2" fill="currentColor"/>
+      </svg>
+      <div class="feature-title">Predictive Analytics</div>
+      <p class="feature-desc">Onboard AI models process environmental data 800ms ahead of conscious thought, feeding tactical overlays directly to your visual cortex.</p>
+      <span class="feature-tag">AI-Powered</span>
+    </div>
+
+    <div class="feature-card">
+      <svg class="feature-icon" viewBox="0 0 52 52" fill="none">
+        <polygon points="26,6 46,18 46,34 26,46 6,34 6,18" stroke="currentColor" stroke-width="1.2" fill="none"/>
+        <polygon points="26,16 36,22 36,30 26,36 16,30 16,22" stroke="currentColor" stroke-width=".8" fill="currentColor" opacity=".2"/>
+        <circle cx="26" cy="26" r="4" fill="currentColor"/>
+      </svg>
+      <div class="feature-title">Nano-Armor Shell</div>
+      <p class="feature-desc">Sub-dermal graphene lattice with adaptive density responds to impact in under 2 milliseconds — distributing force without restricting movement.</p>
+      <span class="feature-tag">Self-Healing</span>
+    </div>
+
+    <div class="feature-card">
+      <svg class="feature-icon" viewBox="0 0 52 52" fill="none">
+        <path d="M10 38 C10 28 18 22 26 22 C34 22 42 28 42 38" stroke="currentColor" stroke-width="1.2" fill="none"/>
+        <circle cx="26" cy="14" r="8" stroke="currentColor" stroke-width="1.2"/>
+        <line x1="26" y1="6" x2="26" y2="22" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+      <div class="feature-title">Bio-Sync Protocol</div>
+      <p class="feature-desc">Real-time immunological monitoring prevents rejection while adaptive firmware learns your biological signature over the first 30 days post-implant.</p>
+      <span class="feature-tag">Zero Rejection</span>
+    </div>
+
+    <div class="feature-card">
+      <svg class="feature-icon" viewBox="0 0 52 52" fill="none">
+        <rect x="6" y="6" width="40" height="40" rx="4" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M14 26 L20 20 L26 26 L32 18 L38 24" stroke="currentColor" stroke-width="1.5" fill="none"/>
+        <rect x="14" y="30" width="24" height="8" rx="1" fill="currentColor" opacity=".2"/>
+      </svg>
+      <div class="feature-title">Quantum Encryption</div>
+      <p class="feature-desc">All neural transmissions use post-quantum cryptographic tunnels — your thoughts and commands remain private against any known attack vector.</p>
+      <span class="feature-tag">256-QBit Secure</span>
+    </div>
+
+    <div class="feature-card">
+      <svg class="feature-icon" viewBox="0 0 52 52" fill="none">
+        <circle cx="26" cy="26" r="18" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 3"/>
+        <path d="M26 14 L28 22 L36 22 L30 28 L32 36 L26 30 L20 36 L22 28 L16 22 L24 22 Z" fill="currentColor" opacity=".5"/>
+      </svg>
+      <div class="feature-title">Kinetic Harvesting</div>
+      <p class="feature-desc">Piezoelectric micro-generators in every joint convert body motion to 18W continuous power — eliminating external charging for standard operation.</p>
+      <span class="feature-tag">Self-Powered</span>
+    </div>
+  </div>
+</section>
+
+<!-- AUGMENT SPECS -->
+<section id="augment">
+  <div class="augment-visual">
+    <div class="spec-panel">
+      <div class="spec-row"><span class="spec-key">MODEL</span><span class="spec-val">NEXUS-7 Gen 4.2</span></div>
+      <div class="spec-row"><span class="spec-key">NEURAL CHANNELS</span><span class="spec-val">1,024</span></div>
+      <div class="spec-row"><span class="spec-key">CLOCK SPEED</span><span class="spec-val">240 Hz</span></div>
+      <div class="spec-row"><span class="spec-key">LATENCY</span><span class="spec-val">0.3 ms</span></div>
+      <div class="spec-row"><span class="spec-key">POWER DRAW</span><span class="spec-val">12 W peak</span></div>
+      <div class="spec-row"><span class="spec-key">BIO-COMPAT</span><span class="spec-val">99.7%</span></div>
+      <div class="spec-row"><span class="spec-key">ENCRYPTION</span><span class="spec-val red">AES-256-QKD</span></div>
+      <div class="spec-row"><span class="spec-key">WARRANTY</span><span class="spec-val">Lifetime</span></div>
+    </div>
+
+    <div style="margin-top:32px;">
+      <div style="display:flex;justify-content:space-between;font-size:.72rem;margin-bottom:4px;">
+        <span style="color:rgba(200,245,255,.4)">Neural Bandwidth</span><span style="color:var(--cyan)">94%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:94%"></div></div>
+
+      <div style="display:flex;justify-content:space-between;font-size:.72rem;margin-bottom:4px;">
+        <span style="color:rgba(200,245,255,.4)">Reflex Augmentation</span><span style="color:var(--cyan)">87%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:87%; animation-delay:.3s"></div></div>
+
+      <div style="display:flex;justify-content:space-between;font-size:.72rem;margin-bottom:4px;">
+        <span style="color:rgba(200,245,255,.4)">Bio-Integration</span><span style="color:var(--red)">99.7%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:99%; animation-delay:.6s"></div></div>
+    </div>
+  </div>
+
+  <div class="augment-text">
+    <div class="section-eyebrow">Technical Overview</div>
+    <h2>Precision-built for the <em>human body</em></h2>
+    <p>Every Nexus-7 unit undergoes 14,000 hours of biocompatibility testing before leaving our labs. Our surgical team works with each client's unique genomic profile to pre-adapt the firmware before the first incision.</p>
+    <p>The result is an augmentation that feels like a natural extension — not a foreign object — within the first 72 hours of operation.</p>
+    <a href="#cta" class="btn btn-primary" style="display:inline-block;margin-top:24px;">Request Consultation</a>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-header">
+    <div class="section-eyebrow">The Journey</div>
+    <h2>From Human to <em>Enhanced</em></h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Genomic Scan</div>
+      <p class="step-desc">Full biological profiling — 4.2 million data points mapped across your nervous system, immune markers, and structural topology.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">Firmware Tuning</div>
+      <p class="step-desc">Your unique biological signature is compiled into a custom firmware build that pre-adapts to your immune response before implantation.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">Micro-Implantation</div>
+      <p class="step-desc">A 3-hour procedure performed under conscious sedation. Nano-probes self-route to target neurons using magnetic guidance — zero open incisions.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-title">Neural Handshake</div>
+      <p class="step-desc">Over 30 days, the mesh learns your cognitive patterns. Day 1 feels like a new sense. Day 30 feels like you were always this way.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section id="testimonial">
+  <div class="section-eyebrow" style="margin-bottom:32px;">Field Reports</div>
+  <div class="quote">
+    <span class="quote-mark">"</span>
+    I was born with 20/400 vision. Six months after Nexus-7, I can read license plates from 400 meters and process thermal data in real-time. I don't just see the world differently — I see more of it.
+    <span class="quote-mark">"</span>
+  </div>
+  <div class="quote-author">
+    Unit <span>NX7-0019</span> · Former Marine, Combat Reconnaissance
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="section-eyebrow" style="margin-bottom:20px;">Ready to Transcend</div>
+  <h2>Initialize Your <em>Augmentation</em></h2>
+  <p>Join 47,000 enhanced individuals operating at the edge of human potential.</p>
+  <div class="cta-grid">
+    <a href="#" class="btn btn-primary">Begin Assessment</a>
+    <a href="#features" class="btn btn-outline">Explore Systems</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEXUS-7</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Ethics</a>
+    <a href="#">Docs</a>
+    <a href="#">Contact</a>
+  </div>
+  <div class="footer-note">© 2026 Nexus Augmentation Corp. All neural rights reserved.</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, .feature-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+  });
+
+  // Counter animation
+  function animateCounter(el) {
+    const target = parseInt(el.dataset.target);
+    const duration = 1800;
+    const start = performance.now();
+    const tick = now => {
+      const p = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.floor(ease * target);
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = target;
+    };
+    requestAnimationFrame(tick);
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.stat-num[data-target]').forEach(animateCounter);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  const statsSection = document.getElementById('stats');
+  if (statsSection) observer.observe(statsSection);
+
+  // Cyborg face subtle mouse parallax
+  const face = document.getElementById('cyborg-face');
+  document.addEventListener('mousemove', e => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 8;
+    const y = (e.clientY / window.innerHeight - 0.5) * 8;
+    if (face) face.style.transform = `translate(${x}px, ${y}px)`;
+  });
+</script>
+</body>
+</html>
